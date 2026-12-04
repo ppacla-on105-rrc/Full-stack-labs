@@ -1,0 +1,11 @@
+.organization-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.organization-table th,
+.organization-table td {
+  padding: 8px 16px;
+  vertical-align: top;
+}

@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { Header } from "./components/Header";
-import { Footer } from "./components/Footer";
-import { EmployeeForm } from "./components/EmployeeForm";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
+import { Layout } from "./components/Layout";
+import { Employees } from "./components/Employees";
+import { Organization } from "./components/Organization";
 import { employees } from "./employees";
 import type { Employee } from "./Employee";
 
@@ -17,32 +23,26 @@ function App() {
   }
 
   return (
-    <>
-      <Header />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Navigate to="/employees" replace />} />
 
-      <main>
-        {departments.map((department) => (
-          <section key={department}>
-            <h2>{department}</h2>
+          <Route
+            path="employees"
+            element={
+              <Employees
+                employees={employeeList}
+                departments={departments}
+                onAddEmployee={addEmployee}
+              />
+            }
+          />
 
-            {employeeList
-              .filter((employee) => employee.department === department)
-              .map((employee, index) => (
-                <p key={`${department}-${index}`}>
-                  {employee.firstName} {employee.lastName}
-                </p>
-              ))}
-          </section>
-        ))}
-
-        <EmployeeForm
-          departments={departments}
-          onAddEmployee={addEmployee}
-        />
-      </main>
-
-      <Footer />
-    </>
+          <Route path="organization" element={<Organization />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
