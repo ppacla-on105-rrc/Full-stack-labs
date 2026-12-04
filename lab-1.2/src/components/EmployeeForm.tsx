@@ -1,6 +1,7 @@
-import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Employee } from "../Employee";
+import { useFormInput } from "../hooks/useFormInput";
+import { employeeService } from "../services/employeeService";
 
 interface EmployeeFormProps {
   departments: string[];
@@ -11,39 +12,34 @@ export function EmployeeForm({
   departments,
   onAddEmployee,
 }: EmployeeFormProps) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [department, setDepartment] = useState("");
-  const [errors, setErrors] = useState<string[]>([]);
+  const firstName = useFormInput();
+  const lastName = useFormInput();
+  const department = useFormInput();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrors([]);
 
-    const messages: string[] = [];
+    firstName.clearMessage();
+    lastName.clearMessage();
+    department.clearMessage();
 
-    if (firstName.trim().length < 3) {
-      messages.push("First name must have at least three characters.");
-    }
+    const result = employeeService.createEmployee({
+      firstName: firstName.value,
+      lastName: lastName.value,
+      department: department.value,
+    });
 
-    if (!departments.includes(department)) {
-      messages.push("Please select an existing department.");
-    }
-
-    if (messages.length > 0) {
-      setErrors(messages);
+    if (!result.success) {
+      firstName.validate(() => result.errors.firstName);
+      department.validate(() => result.errors.department);
       return;
     }
 
-    onAddEmployee({
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      department,
-    });
+    onAddEmployee(result.employee);
 
-    setFirstName("");
-    setLastName("");
-    setDepartment("");
+    firstName.reset();
+    lastName.reset();
+    department.reset();
   }
 
   return (
@@ -55,26 +51,32 @@ export function EmployeeForm({
           <label htmlFor="firstName">First Name</label>
           <input
             id="firstName"
-            value={firstName}
-            onChange={(event) => setFirstName(event.target.value)}
+            value={firstName.value}
+            onChange={(event) => firstName.setValue(event.target.value)}
           />
+          {firstName.message && (
+            <p role="alert">{firstName.message}</p>
+          )}
         </div>
 
         <div>
           <label htmlFor="lastName">Last Name (optional)</label>
           <input
             id="lastName"
-            value={lastName}
-            onChange={(event) => setLastName(event.target.value)}
+            value={lastName.value}
+            onChange={(event) => lastName.setValue(event.target.value)}
           />
+          {lastName.message && (
+            <p role="alert">{lastName.message}</p>
+          )}
         </div>
 
         <div>
           <label htmlFor="department">Department</label>
           <select
             id="department"
-            value={department}
-            onChange={(event) => setDepartment(event.target.value)}
+            value={department.value}
+            onChange={(event) => department.setValue(event.target.value)}
           >
             <option value="">Select a department</option>
             {departments.map((name) => (
@@ -83,15 +85,10 @@ export function EmployeeForm({
               </option>
             ))}
           </select>
+          {department.message && (
+            <p role="alert">{department.message}</p>
+          )}
         </div>
-
-        {errors.length > 0 && (
-          <ul role="alert">
-            {errors.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        )}
 
         <button type="submit">Add Employee</button>
       </form>

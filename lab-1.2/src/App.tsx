@@ -8,18 +8,19 @@ import {
 import { Layout } from "./components/Layout";
 import { Employees } from "./components/Employees";
 import { Organization } from "./components/Organization";
-import { employees } from "./employees";
-import type { Employee } from "./Employee";
-
-const departments = [
-  ...new Set(employees.map((employee) => employee.department)),
-];
+import { employeeRepo } from "./repositories/employeeRepo";
 
 function App() {
-  const [employeeList, setEmployeeList] = useState<Employee[]>(employees);
+  const [employeeList, setEmployeeList] = useState(
+    () => employeeRepo.getEmployees()
+  );
 
-  function addEmployee(employee: Employee) {
-    setEmployeeList((currentEmployees) => [...currentEmployees, employee]);
+  const [departments] = useState(
+    () => employeeRepo.getDepartments()
+  );
+
+  function refreshEmployees() {
+    setEmployeeList(employeeRepo.getEmployees());
   }
 
   return (
@@ -34,7 +35,7 @@ function App() {
               <Employees
                 employees={employeeList}
                 departments={departments}
-                onAddEmployee={addEmployee}
+                onAddEmployee={refreshEmployees}
               />
             }
           />
