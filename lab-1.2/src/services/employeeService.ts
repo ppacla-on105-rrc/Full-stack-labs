@@ -7,7 +7,7 @@ interface EmployeeErrors {
 }
 
 type CreateEmployeeResult =
-  | { success: true; employee: Employee }
+  | { success: true; data: Employee }
   | { success: false; errors: EmployeeErrors };
 
 export const employeeService = {
@@ -41,6 +41,6 @@ export const employeeService = {
       lastName: employee.lastName?.trim(),
     });
 
-    return { success: true, employee: newEmployee };
+    return { success: true, data: newEmployee };
   },
 };

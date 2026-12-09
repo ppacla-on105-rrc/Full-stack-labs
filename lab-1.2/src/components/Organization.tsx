@@ -1,7 +1,17 @@
+import { useState } from "react";
+import { roleRepo } from "../repositories/roleRepo";
+import { RoleForm } from "./RoleForm";
 import "./Organization.css";
-import { roles } from "../roles";
 
 export function Organization() {
+  const [roleList, setRoleList] = useState(
+    () => roleRepo.getRoles()
+  );
+
+  function refreshRoles() {
+    setRoleList(roleRepo.getRoles());
+  }
+
   return (
     <section>
       <h2>Leadership and Management</h2>
@@ -15,7 +25,7 @@ export function Organization() {
         </thead>
 
         <tbody>
-          {roles.map((person) => (
+          {roleList.map((person) => (
             <tr key={person.role}>
               <td>
                 {person.firstName} {person.lastName}
@@ -25,6 +35,8 @@ export function Organization() {
           ))}
         </tbody>
       </table>
+
+      <RoleForm onAddRole={refreshRoles} />
     </section>
   );
 }
