@@ -1,4 +1,4 @@
-import type { Role } from "./Role";
+import type { Role } from "../models/Role";
 
 export const roles: Role[] = [
   { firstName: "Jo-Anne", lastName: "Sinclair", role: "CEO/Chair of Board" },

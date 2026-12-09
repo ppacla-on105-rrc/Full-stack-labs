@@ -1,15 +1,53 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Role } from "../Role";
 import { roleRepo } from "../repositories/roleRepo";
 import { RoleForm } from "./RoleForm";
 import "./Organization.css";
 
 export function Organization() {
-  const [roleList, setRoleList] = useState(
-    () => roleRepo.getRoles()
-  );
+  const [roleList, setRoleList] = useState<Role[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  function refreshRoles() {
-    setRoleList(roleRepo.getRoles());
+  useEffect(() => {
+    let active = true;
+
+    async function loadRoles() {
+      try {
+        const roles = await roleRepo.getRoles();
+
+        if (active) {
+          setRoleList(roles);
+        }
+      } catch {
+        if (active) {
+          setError("Unable to load organization members.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadRoles();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function refreshRoles() {
+    const roles = await roleRepo.getRoles();
+    setRoleList(roles);
+  }
+
+  if (loading) {
+    return <p>Loading organization members...</p>;
+  }
+
+  if (error) {
+    return <p role="alert">{error}</p>;
   }
 
   return (

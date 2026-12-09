@@ -1,55 +1,41 @@
-import { roles } from "../roles";
 import type { Role } from "../Role";
 
-let roleList: Role[] = roles.map((person) => ({ ...person }));
-
-function normalize(role: string): string {
-  return role.trim().toLowerCase();
+interface RoleErrors {
+  firstName: string;
+  lastName: string;
+  role: string;
 }
 
+type CreateRoleResult =
+  | { success: true; data: Role }
+  | { success: false; errors: RoleErrors };
+
+const apiUrl = "http://localhost:3000/api/roles";
+
 export const roleRepo = {
-  getRoles(): Role[] {
-    return roleList.map((person) => ({ ...person }));
-  },
+  async getRoles(): Promise<Role[]> {
+    const response = await fetch(apiUrl);
 
-  getRole(role: string): Role | undefined {
-    const person = roleList.find(
-      (person) => normalize(person.role) === normalize(role)
-    );
-
-    return person ? { ...person } : undefined;
-  },
-
-  createRole(person: Role): Role {
-    const newPerson = { ...person };
-    roleList = [...roleList, newPerson];
-
-    return { ...newPerson };
-  },
-
-  updateRole(role: string, updatedPerson: Role): Role | undefined {
-    const index = roleList.findIndex(
-      (person) => normalize(person.role) === normalize(role)
-    );
-
-    if (index === -1) {
-      return undefined;
+    if (!response.ok) {
+      throw new Error("Unable to load organization members.");
     }
 
-    roleList = roleList.map((person, currentIndex) =>
-      currentIndex === index ? { ...updatedPerson } : person
-    );
-
-    return { ...updatedPerson };
+    return response.json();
   },
 
-  deleteRole(role: string): boolean {
-    const originalLength = roleList.length;
+  async createRole(person: Role): Promise<CreateRoleResult> {
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(person),
+    });
 
-    roleList = roleList.filter(
-      (person) => normalize(person.role) !== normalize(role)
-    );
+    if (!response.ok && response.status !== 400) {
+      throw new Error("Unable to create organization member.");
+    }
 
-    return roleList.length < originalLength;
+    return response.json();
   },
 };

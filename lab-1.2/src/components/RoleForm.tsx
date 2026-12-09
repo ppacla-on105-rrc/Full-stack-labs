@@ -3,11 +3,18 @@ import { useForm } from "../hooks/useForm";
 import { roleService } from "../services/roleService";
 
 interface RoleFormProps {
-  onAddRole: (person: Role) => void;
+  onAddRole: (person: Role) => void | Promise<void>;
 }
 
 export function RoleForm({ onAddRole }: RoleFormProps) {
-  const { values, errors, setValue, handleSubmit } = useForm<Role>(
+  const {
+    values,
+    errors,
+    setValue,
+    handleSubmit,
+    submitError,
+    isSubmitting,
+  } = useForm<Role>(
     {
       firstName: "",
       lastName: "",
@@ -58,7 +65,11 @@ export function RoleForm({ onAddRole }: RoleFormProps) {
           )}
         </div>
 
-        <button type="submit">Add Member</button>
+        {submitError && <p role="alert">{submitError}</p>}
+
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Adding..." : "Add Member"}
+        </button>
       </form>
     </section>
   );

@@ -9,11 +9,13 @@ type FormResult<T> =
 
 export function useForm<T extends object>(
   initialValues: T,
-  submit: (values: T) => FormResult<T>,
-  onSuccess: (data: T) => void
+  submit: (values: T) => Promise<FormResult<T>>,
+  onSuccess: (data: T) => void | Promise<void>
 ) {
   const [values, setValues] = useState<T>(initialValues);
   const [errors, setErrors] = useState<FormErrors<T>>({});
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function setValue<K extends keyof T>(field: K, value: T[K]) {
     setValues((currentValues) => ({
@@ -22,19 +24,34 @@ export function useForm<T extends object>(
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrors({});
 
-    const result = submit(values);
-
-    if (!result.success) {
-      setErrors(result.errors);
+    if (isSubmitting) {
       return;
     }
 
-    onSuccess(result.data);
-    setValues(initialValues);
+    setErrors({});
+    setSubmitError("");
+    setIsSubmitting(true);
+
+    try {
+      const result = await submit(values);
+
+      if (!result.success) {
+        setErrors(result.errors);
+        return;
+      }
+
+      setValues(initialValues);
+      await onSuccess(result.data);
+    } catch {
+      setSubmitError(
+        "The request could not be completed. Check that the backend is running."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return {
@@ -42,5 +59,7 @@ export function useForm<T extends object>(
     errors,
     setValue,
     handleSubmit,
+    submitError,
+    isSubmitting,
   };
 }

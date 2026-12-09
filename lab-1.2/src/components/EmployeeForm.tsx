@@ -4,14 +4,21 @@ import { employeeService } from "../services/employeeService";
 
 interface EmployeeFormProps {
   departments: string[];
-  onAddEmployee: (employee: Employee) => void;
+  onAddEmployee: (employee: Employee) => void | Promise<void>;
 }
 
 export function EmployeeForm({
   departments,
   onAddEmployee,
 }: EmployeeFormProps) {
-  const { values, errors, setValue, handleSubmit } = useForm<Employee>(
+  const {
+    values,
+    errors,
+    setValue,
+    handleSubmit,
+    submitError,
+    isSubmitting,
+  } = useForm<Employee>(
     {
       firstName: "",
       lastName: "",
@@ -45,6 +52,9 @@ export function EmployeeForm({
             value={values.lastName ?? ""}
             onChange={(event) => setValue("lastName", event.target.value)}
           />
+          {errors.lastName && (
+            <p role="alert">{errors.lastName}</p>
+          )}
         </div>
 
         <div>
@@ -66,7 +76,11 @@ export function EmployeeForm({
           )}
         </div>
 
-        <button type="submit">Add Employee</button>
+        {submitError && <p role="alert">{submitError}</p>}
+
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Adding..." : "Add Employee"}
+        </button>
       </form>
     </section>
   );

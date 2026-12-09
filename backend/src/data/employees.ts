@@ -1,4 +1,4 @@
-import type { Employee } from "./Employee";
+import type { Employee } from "../models/Employee";
 
 export const employees: Employee[] = [
     { firstName: "Zoë", lastName: "Robins", department: "Administration" },
